@@ -252,6 +252,13 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
     sharedContainerPath: appGroupUrl.path,
     detail: "encryption parameters ready"
 )
+            // Opening the account storage traps when the app has not written its account records to this container.
+            // That happens when only the app has its App Group lookup redirected to Documents/AppGroup, so check first
+            // and explain, as the Siri extension does, instead of closing the share sheet with a crash.
+            guard AccountManager<TelegramAccountManagerTypes>.getCurrentRecords(basePath: rootPath + "/accounts-metadata") != nil else {
+                self.showJerkgramExtensionDiagnostic("Jerkgram Share: no account data in the shared container. Open the main app once, then retry. If this repeats, the app keeps its data in a private folder that extensions cannot read.")
+                return
+            }
             let encryptionParameters: (Data, Data) = (deviceSpecificEncryptionParameters.key, deviceSpecificEncryptionParameters.salt)
             
             let appVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "unknown"
