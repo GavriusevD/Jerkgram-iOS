@@ -263,7 +263,7 @@ public func initializeAccountManagement() {
     let _ = declaredEncodables
 }
 
-private let appGroupStorageDirectory = "telegram-data"
+private let appGroupStorageDirectory = "telegram-data-forktest"
 
 // Candidate 205. The profile only selects a name. The system container
 // lookup and Keychain still enforce the grants of the calling process.
@@ -298,6 +298,14 @@ public func jerkgramResolvedApplicationGroupIdentifier(fallback: String) -> Stri
         }
     }
     return fallback
+}
+
+/// The folder the app shares with its extensions. A signature without the App Group leaves the app a folder of its own,
+/// which the extensions cannot read. For the main app only.
+public func applicationGroupURL(_ identifier: String) -> URL? {
+    let manager = FileManager.default
+    return manager.containerURL(forSecurityApplicationGroupIdentifier: identifier)
+        ?? manager.urls(for: .documentDirectory, in: .userDomainMask).last?.appendingPathComponent("AppGroup", isDirectory: true)
 }
 
 public func rootPathForBasePath(_ appGroupPath: String) -> String {

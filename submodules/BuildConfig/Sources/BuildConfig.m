@@ -144,6 +144,13 @@ API_AVAILABLE(ios(10))
 #else
         _apiHash = @(APP_CONFIG_API_HASH);
 #endif
+        // The test build is compiled without Telegram API credentials: package.py adds them to every Info.plist.
+        id testApiId = [NSBundle.mainBundle objectForInfoDictionaryKey:@"ForkTestApiId"];
+        id testApiHash = [NSBundle.mainBundle objectForInfoDictionaryKey:@"ForkTestApiHash"];
+        if ([testApiId isKindOfClass:NSString.class] && [testApiHash isKindOfClass:NSString.class]) {
+            _apiId = [testApiId intValue];
+            _apiHash = testApiHash;
+        }
         
         _dataDict = [[NSMutableDictionary alloc] init];
         
@@ -653,6 +660,17 @@ done:
         NSData *result = [privateKey decrypt:secret cancelled:&cancelled];
         completion(result, cancelled);
     });
+}
+
+@end
+
+// Called from here, so that the linker keeps ForkTestDiagnostics.m: a file with nothing but a category could be dropped.
+extern NSString *ForkTestStorageReport(NSString *group, NSString *path);
+
+@implementation BuildConfig (ForkTestDiagnostics)
+
++ (NSString *)forkTestStorageReportForGroup:(NSString *)group path:(NSString *)path {
+    return ForkTestStorageReport(group, path);
 }
 
 @end

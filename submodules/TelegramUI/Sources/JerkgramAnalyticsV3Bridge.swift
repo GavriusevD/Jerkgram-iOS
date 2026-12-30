@@ -7,9 +7,11 @@ import SettingsUI
     static let shared = JerkgramAnalyticsV3Bridge()
     private let collector = JerkgramAnalyticsV3(preference: .shared, defaults: .standard)
     private var started = false
+    /// package.py marks the fork's test build, which must not count as an installation.
+    private static let isTestBuild = Bundle.main.object(forInfoDictionaryKey: "ForkTestApiId") != nil
 
     func bootstrap(evidence: JerkgramInstallationProbe.Evidence) {
-        guard !self.started, UIApplication.shared.isProtectedDataAvailable,
+        guard !self.started, !Self.isTestBuild, UIApplication.shared.isProtectedDataAvailable,
               let domain = Bundle.main.bundleIdentifier else { return }
         self.started = true
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first

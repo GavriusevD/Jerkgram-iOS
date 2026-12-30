@@ -133,7 +133,7 @@ final class PasscodeKeychain: PasscodeStorage {
     }
 
     private func service(_ account: String) throws -> String {
-        let service = try account.hasPrefix("biometric.") ? self.environment.biometricKeychainService() : "org.telegram.passcode.v1"
+        let service = try account.hasPrefix("biometric.") ? self.environment.biometricKeychainService() : "org.telegram.passcode.v1.forktest"
         #if os(macOS)
         return PasscodeKeychainScope.service(service, environment: self.environment)
         #else

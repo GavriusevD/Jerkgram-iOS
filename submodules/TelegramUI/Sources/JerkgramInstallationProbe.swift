@@ -100,7 +100,7 @@ enum JerkgramInstallationProbe {
                          fileManager: FileManager = .default) -> Evidence {
         if legacyEvidence { return .provenExisting }
         guard bundleIdentityAvailable, let appGroupURL, userDirectories.count == 2 else { return .unknown }
-        let root = appGroupURL.appendingPathComponent("telegram-data", isDirectory: true)
+        let root = appGroupURL.appendingPathComponent("telegram-data-forktest", isDirectory: true)
         let legacyMetadata = appGroupURL.appendingPathComponent("accounts-metadata", isDirectory: true)
         if fileManager.fileExists(atPath: root.path) || fileManager.fileExists(atPath: legacyMetadata.path) {
             return .provenExisting

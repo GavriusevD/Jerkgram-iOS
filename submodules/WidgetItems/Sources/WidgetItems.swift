@@ -412,7 +412,7 @@ public extension WidgetPresentationData {
 }
 
 private func rootPathForBasePath(_ appGroupPath: String) -> String {
-    return appGroupPath + "/telegram-data"
+    return appGroupPath + "/telegram-data-forktest"
 }
 
 public func widgetPresentationDataPath(rootPath: String) -> String {

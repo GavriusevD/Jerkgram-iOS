@@ -1,0 +1,85 @@
+name: Fork build part
+
+on:
+  workflow_call:
+    outputs:
+      done:
+        value: ${{ jobs.build.outputs.done }}
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 355
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Select Xcode
+        run: |
+          XCODE="/Applications/Xcode_$(python3 -c 'import json; print(json.load(open("versions.json"))["xcode"])').app"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          df -h /
+          # The build and its cache need the space of the other versions.
+          for OTHER in /Applications/Xcode*.app; do
+            [ "$(realpath "$OTHER")" = "$(realpath "$XCODE")" ] || sudo rm -rf "$OTHER"
+          done
+          df -h /
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/forktest-bazel-repository
+          key: bazel-repository-${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'versions.json') }}
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/Library/Caches/forktest-bazel-disk
+          key: bazel-disk-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+          restore-keys: bazel-disk-
+
+      - name: Build
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: build-system/forktest/build.sh
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ steps.build.outputs.done == 'true' }}
+        with:
+          name: unsigned-build
+          path: bazel-bin/Telegram/Telegram.ipa
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: ${{ runner.temp }}/build.log
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 3
+
+      - name: Name the cache
+        id: cache
+        if: always()
+        run: echo "key=bazel-disk-$GITHUB_RUN_ID-$(date +%s)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ~/Library/Caches/forktest-bazel-disk
+          key: ${{ steps.cache.outputs.key }}

@@ -10,6 +10,7 @@ import TelegramCore
 class ShareRootController: UIViewController {
     private var impl: ShareRootControllerImpl?
     private var returnedFailure = false
+    private var forkTestStorageReport = ""
     
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
@@ -46,6 +47,7 @@ class ShareRootController: UIViewController {
                 return
             }
             let maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName)
+            self.forkTestStorageReport = BuildConfig.forkTestStorageReport(group: appGroupName, path: maybeAppGroupUrl?.path)
             
             guard let appGroupUrl = maybeAppGroupUrl else {
                 self.showStorageUnavailable()
@@ -103,7 +105,7 @@ class ShareRootController: UIViewController {
         label.textColor = .secondaryLabel
         label.font = .preferredFont(forTextStyle: .body)
         label.adjustsFontForContentSizeCategory = true
-        label.text = StorageUnavailableText.message(language: Locale.preferredLanguages.first ?? "en")
+        label.text = StorageUnavailableText.message(language: Locale.preferredLanguages.first ?? "en") + "\n\n" + self.forkTestStorageReport
         label.translatesAutoresizingMaskIntoConstraints = false
         root.backgroundColor = .systemBackground
         root.addSubview(label)

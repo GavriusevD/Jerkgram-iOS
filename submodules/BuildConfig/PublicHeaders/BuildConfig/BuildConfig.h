@@ -33,3 +33,11 @@
 + (void)decryptApplicationSecret:(NSData * _Nonnull)secret publicKey:(NSData * _Nonnull)publicKey baseAppBundleId:(NSString * _Nonnull)baseAppBundleId completion:(void (^ _Nonnull)(NSData * _Nullable, bool))completion;
 
 @end
+
+@interface BuildConfig (ForkTestDiagnostics)
+/// Which App Group folder this process got and whether the account data is there. Names groups and injected libraries;
+/// no account data and no device identifiers.
++ (NSString * _Nonnull)forkTestStorageReportForGroup:(NSString * _Nonnull)group path:(NSString * _Nullable)path
+    NS_SWIFT_NAME(forkTestStorageReport(group:path:));
+
+@end

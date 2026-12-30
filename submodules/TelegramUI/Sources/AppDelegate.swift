@@ -374,7 +374,7 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
         precondition(!testIsLaunched)
         testIsLaunched = true
         let startupGroupName = Bundle.main.bundleIdentifier.map { jerkgramResolvedApplicationGroupIdentifier(fallback: "group.\($0)") }
-        let maybeAppGroupUrl = startupGroupName.flatMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }
+        let maybeAppGroupUrl = startupGroupName.flatMap { applicationGroupURL($0) }
         let installation = JerkgramInstallationProbe.atLaunch(appGroupURL: maybeAppGroupUrl,
             protectedDataAvailable: application.isProtectedDataAvailable, domain: Bundle.main.bundleIdentifier)
         if JerkgramInstallationProbe.beginInitialDefaults(installation, domain: Bundle.main.bundleIdentifier) {

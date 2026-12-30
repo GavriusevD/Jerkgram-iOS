@@ -1,0 +1,37 @@
+name: Fork build
+
+# Builds "Jerkgram Test" from source: Jerkgram 2.0.0 with the two fixes sent to the authors, a bundle ID and a data
+# folder of its own. No library is added to the app, so it shares the real App Group folder with its extensions.
+# A cold build can take longer than one job may run: every part saves its cache, and the next goes on from there.
+# The IPA has no Telegram API credentials; fork-package.yml adds them on request.
+
+on:
+  push:
+    branches: [test-build]
+    paths:
+      - .github/workflows/fork-build*.yml
+      - build-system/forktest/build.sh
+      - build-system/forktest/prepare.py
+      - Telegram/**
+      - submodules/**
+      - third-party/**
+
+permissions:
+  contents: read
+  statuses: write
+
+concurrency:
+  group: fork-build
+  cancel-in-progress: true
+
+jobs:
+  part-1:
+    uses: ./.github/workflows/fork-build-part.yml
+  part-2:
+    needs: part-1
+    if: ${{ needs.part-1.outputs.done == 'false' }}
+    uses: ./.github/workflows/fork-build-part.yml
+  part-3:
+    needs: part-2
+    if: ${{ needs.part-2.outputs.done == 'false' }}
+    uses: ./.github/workflows/fork-build-part.yml
