@@ -2,7 +2,8 @@ name: Fork build
 
 # Builds "Jerkgram Test" from source: Jerkgram 2.0.0 with the two fixes sent to the authors, a bundle ID and a data
 # folder of its own. No library is added to the app, so it shares the real App Group folder with its extensions.
-# A cold build can take longer than one job may run: every part saves its cache, and the next goes on from there.
+# GitHub cancels a job that gets no Mac within 15 minutes, and a cold build can take longer than one job may run. So the
+# jobs form a chain: each one goes on from the saved cache, until the IPA is there or the code fails to compile.
 # The IPA has no Telegram API credentials; fork-package.yml adds them on request.
 
 on:
@@ -25,13 +26,57 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  part-1:
+  try-1:
     uses: ./.github/workflows/fork-build-part.yml
-  part-2:
-    needs: part-1
-    if: ${{ needs.part-1.outputs.done == 'false' }}
+  try-2:
+    needs: try-1
+    if: ${{ always() && needs.try-1.result != 'skipped' && needs.try-1.outputs.done != 'true' && needs.try-1.outputs.failed != 'true' }}
     uses: ./.github/workflows/fork-build-part.yml
-  part-3:
-    needs: part-2
-    if: ${{ needs.part-2.outputs.done == 'false' }}
+  try-3:
+    needs: try-2
+    if: ${{ always() && needs.try-2.result != 'skipped' && needs.try-2.outputs.done != 'true' && needs.try-2.outputs.failed != 'true' }}
+    uses: ./.github/workflows/fork-build-part.yml
+  try-4:
+    needs: try-3
+    if: ${{ always() && needs.try-3.result != 'skipped' && needs.try-3.outputs.done != 'true' && needs.try-3.outputs.failed != 'true' }}
+    uses: ./.github/workflows/fork-build-part.yml
+  try-5:
+    needs: try-4
+    if: ${{ always() && needs.try-4.result != 'skipped' && needs.try-4.outputs.done != 'true' && needs.try-4.outputs.failed != 'true' }}
+    uses: ./.github/workflows/fork-build-part.yml
+  try-6:
+    needs: try-5
+    if: ${{ always() && needs.try-5.result != 'skipped' && needs.try-5.outputs.done != 'true' && needs.try-5.outputs.failed != 'true' }}
+    uses: ./.github/workflows/fork-build-part.yml
+  try-7:
+    needs: try-6
+    if: ${{ always() && needs.try-6.result != 'skipped' && needs.try-6.outputs.done != 'true' && needs.try-6.outputs.failed != 'true' }}
+    uses: ./.github/workflows/fork-build-part.yml
+  try-8:
+    needs: try-7
+    if: ${{ always() && needs.try-7.result != 'skipped' && needs.try-7.outputs.done != 'true' && needs.try-7.outputs.failed != 'true' }}
+    uses: ./.github/workflows/fork-build-part.yml
+  try-9:
+    needs: try-8
+    if: ${{ always() && needs.try-8.result != 'skipped' && needs.try-8.outputs.done != 'true' && needs.try-8.outputs.failed != 'true' }}
+    uses: ./.github/workflows/fork-build-part.yml
+  try-10:
+    needs: try-9
+    if: ${{ always() && needs.try-9.result != 'skipped' && needs.try-9.outputs.done != 'true' && needs.try-9.outputs.failed != 'true' }}
+    uses: ./.github/workflows/fork-build-part.yml
+  try-11:
+    needs: try-10
+    if: ${{ always() && needs.try-10.result != 'skipped' && needs.try-10.outputs.done != 'true' && needs.try-10.outputs.failed != 'true' }}
+    uses: ./.github/workflows/fork-build-part.yml
+  try-12:
+    needs: try-11
+    if: ${{ always() && needs.try-11.result != 'skipped' && needs.try-11.outputs.done != 'true' && needs.try-11.outputs.failed != 'true' }}
+    uses: ./.github/workflows/fork-build-part.yml
+  try-13:
+    needs: try-12
+    if: ${{ always() && needs.try-12.result != 'skipped' && needs.try-12.outputs.done != 'true' && needs.try-12.outputs.failed != 'true' }}
+    uses: ./.github/workflows/fork-build-part.yml
+  try-14:
+    needs: try-13
+    if: ${{ always() && needs.try-13.result != 'skipped' && needs.try-13.outputs.done != 'true' && needs.try-13.outputs.failed != 'true' }}
     uses: ./.github/workflows/fork-build-part.yml

@@ -5,6 +5,8 @@ on:
     outputs:
       done:
         value: ${{ jobs.build.outputs.done }}
+      failed:
+        value: ${{ jobs.build.outputs.failed }}
 
 permissions:
   contents: read
@@ -16,6 +18,7 @@ jobs:
     timeout-minutes: 355
     outputs:
       done: ${{ steps.build.outputs.done }}
+      failed: ${{ steps.build.outputs.failed }}
     steps:
       - uses: actions/checkout@v4
         with:

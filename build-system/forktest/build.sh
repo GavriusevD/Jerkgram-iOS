@@ -7,7 +7,10 @@ LIMIT=${1:-18000}
 LOG="$RUNNER_TEMP/build.log"
 IPA=bazel-bin/Telegram/Telegram.ipa
 
-python3 build-system/forktest/prepare.py --placeholder-api --unsigned || exit 1
+if ! python3 build-system/forktest/prepare.py --placeholder-api --unsigned; then
+  echo "failed=true" >> "$GITHUB_OUTPUT"
+  exit 1
+fi
 mkdir -p "$HOME/Library/Caches/forktest-bazel-disk"
 
 set -m  # the build gets a process group of its own
@@ -61,6 +64,7 @@ grep -nE "error:|ERROR:|FAILED:|ImportCheck|Build completed|Elapsed time" "$LOG"
 tail -25 "$LOG"
 if [ ! -f "$IPA" ]; then
   report failure
+  echo "failed=true" >> "$GITHUB_OUTPUT"
   exit 1
 fi
 report success
